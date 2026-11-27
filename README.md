@@ -20,7 +20,7 @@ Console preview with sample data.
 | Export | Copy or download a Shadowrocket-targeted WireGuard URI, or download a standard WireGuard configuration. |
 | Observe peers | See recent handshakes, upload and download byte totals, and filter devices by name, address or state. |
 | Observe the server | Follow tunnel rates, uptime, CPU, memory, disk usage and load from a single console. |
-| Keep administration private | Reach the loopback-only management console through SSH. The browser UI has no external assets or telemetry. |
+| Open the dashboard | Connect directly over HTTPS to the VPS public IP or hostname, or use the default SSH forward. The browser UI has no external assets or telemetry. |
 
 ## Quick start
 
@@ -41,15 +41,19 @@ sudo ./install.sh --check --endpoint vpn.example.net
 sudo ./install.sh --endpoint vpn.example.net
 ```
 
-Save the displayed admin token in a password manager. From your workstation, open an SSH forward:
+Save the displayed admin token in a password manager. To build from source, use a security-supported Go toolchain, run `make build` and run the same installer. The release uses Go 1.27.4. See [operator notes](docs/architecture.md) before installing on an existing router or shared host.
+
+## Open the server dashboard
+
+**Direct HTTPS with a public IP or hostname.** Set up a trusted HTTPS reverse proxy on the VPS, then open `https://<server-public-ip>/` or your management hostname from a phone or computer. The VPS serves the dashboard independently of your workstation and SSH session. Follow the [HTTPS access guide](docs/https.md).
+
+**SSH forwarding.** With the default installation, run the command below on your workstation and open [http://127.0.0.1:18888](http://127.0.0.1:18888). Keep the SSH session open while using this address. It forwards browser requests to the dashboard on the VPS.
 
 ```sh
 ssh -N -L 127.0.0.1:18888:127.0.0.1:18888 admin@vpn.example.net
 ```
 
-Visit [http://127.0.0.1:18888](http://127.0.0.1:18888), sign in, choose **新增链接** and name the device. The console supports a Shadowrocket-targeted URI and a standard configuration export. Each export contains the device private key and should be shared only with that device's user.
-
-To build from source, use a security-supported Go toolchain, run `make build` and run the same installer. The release uses Go 1.27.4. See [operator notes](docs/architecture.md) before installing on an existing router or shared host. For a browser outside your SSH session, see [HTTPS access](docs/https.md).
+Sign in with the admin token, choose **新增链接** (Add device) and name the device. Each export contains the device private key and should be shared only with that device's user.
 
 ## Performance and compatibility
 
