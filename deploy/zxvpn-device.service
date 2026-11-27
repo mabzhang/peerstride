@@ -1,0 +1,40 @@
+[Unit]
+Description=VPN device manager and sampler
+Requires=wg-quick@zxwg0.service
+PartOf=wg-quick@zxwg0.service
+After=wg-quick@zxwg0.service
+
+[Service]
+User=zxvpn-device
+Group=zxvpn
+UMask=0077
+RuntimeDirectory=zxvpn
+RuntimeDirectoryMode=0750
+StateDirectory=zxvpn
+StateDirectoryMode=0700
+LoadCredential=store:/etc/zxvpn/store.key
+ExecStart=/usr/local/lib/zxvpn/zxvpn worker /etc/zxvpn/settings.json /var/lib/zxvpn/devices.json /run/zxvpn/worker.sock /usr/bin/wg
+Restart=on-failure
+RestartSec=2s
+TimeoutStopSec=35s
+Environment=GOMAXPROCS=2 GOMEMLIMIT=48MiB
+MemoryMax=96M
+TasksMax=32
+Nice=5
+NoNewPrivileges=yes
+AmbientCapabilities=CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_NET_ADMIN
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

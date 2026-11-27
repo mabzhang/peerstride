@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Peerstride · VPN 控制台</title>
+    <meta name="theme-color" content="#17221f" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main id="login-view" class="login-layout">
+      <form id="login-form" class="login-card">
+        <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><strong>Peerstride</strong></div>
+        <h1>登录控制台</h1>
+        <p>输入部署时生成的管理令牌。</p>
+        <label for="token">管理令牌</label>
+        <input
+          id="token"
+          name="token"
+          type="password"
+          required
+          maxlength="128"
+          autocomplete="current-password"
+        />
+        <p id="login-error" role="alert" class="error" hidden></p>
+        <button class="primary" type="submit">登录控制台</button>
+      </form>
+    </main>
+
+    <div id="console" class="shell" hidden>
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <strong>Peerstride</strong>
+        </div>
+        <nav aria-label="控制台导航">
+          <a href="#overview" class="nav-overview">运行总览</a>
+          <a href="#devices" class="nav-devices">设备与链接</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <span class="protocol">WireGuard</span>
+          <button id="logout" class="quiet" type="button">退出登录</button>
+        </div>
+      </aside>
+      <main class="workspace">
+        <section id="overview" aria-labelledby="overview-title">
+          <header class="page-header">
+            <div>
+              <h1 id="overview-title">运行总览</h1>
+              <div class="endpoint-line">
+                <div id="health" class="health" role="status">等待采样</div>
+                <p id="endpoint" class="endpoint">正在读取端点</p>
+              </div>
+            </div>
+            <button id="new-device" class="primary" type="button">
+              <span class="plus" aria-hidden="true"></span> 新增链接
+            </button>
+          </header>
+          <p id="connection-error" class="notice" role="alert" hidden></p>
+          <div class="metrics">
+            <article class="metric metric-online">
+              <h2>最近在线</h2>
+              <p class="value" id="online">—</p>
+              <p class="detail" id="online-detail">按最近握手统计</p>
+            </article>
+            <article class="metric">
+              <h2>累计下载</h2>
+              <p class="value" id="download">—</p>
+              <p class="detail">服务器发往设备</p>
+            </article>
+            <article class="metric">
+              <h2>累计上传</h2>
+              <p class="value" id="upload">—</p>
+              <p class="detail">设备发往服务器</p>
+            </article>
+            <article class="metric">
+              <h2>服务器运行时长</h2>
+              <p class="value" id="uptime">—</p>
+              <p class="detail" id="sample">等待首次采样</p>
+            </article>
+          </div>
+          <div class="board">
+            <article class="card traffic">
+              <div class="card-head">
+                <div>
+                  <h2>隧道速率</h2>
+                  <p>最近 10 分钟 · 每 10 秒采样</p>
+                </div>
+              </div>
+              <div class="legend">
+                <span class="down">下载 <b id="rate-down">—</b></span
+                ><span class="up">上传 <b id="rate-up">—</b></span>
+              </div>
+              <canvas
+                id="chart"
+                role="img"
+                aria-label="最近十分钟的上传和下载速率"
+              ></canvas>
+              <p id="chart-empty" class="chart-empty">等待速率采样</p>
+            </article>
+            <article class="card server">
+              <div class="card-head">
+                <div>
+                  <h2>服务器状态</h2>
+                  <p id="interface">WireGuard</p>
+                </div>
+              </div>
+              <div class="gauge">
+                <label for="cpu">CPU</label><b id="cpu-value">—</b
+                ><progress id="cpu" max="100"></progress>
+              </div>
+              <div class="gauge">
+                <label for="memory">内存</label><b id="memory-value">—</b
+                ><progress id="memory" max="100"></progress>
+              </div>
+              <div class="gauge">
+                <label for="disk">存储</label><b id="disk-value">—</b
+                ><progress id="disk" max="100"></progress>
+              </div>
+              <div class="load">
+                <span>系统负载 1 / 5 / 15 分钟</span><b id="load">—</b>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section
+          id="devices"
+          class="card devices"
+          aria-labelledby="devices-title"
+        >
+          <header class="card-head">
+            <div>
+              <h2 id="devices-title">设备与链接</h2>
+              <p id="device-detail">每台设备使用独立链接。</p>
+            </div>
+            <div class="device-filters">
+              <label class="search">
+                <span class="sr-only">筛选设备</span>
+                <input id="filter" type="search" placeholder="按名称或 IP 筛选" />
+              </label>
+              <label>
+                <span class="sr-only">筛选设备状态</span>
+                <select id="state-filter">
+                  <option value="all">全部状态</option>
+                  <option value="online">最近在线</option>
+                  <option value="enabled">已启用</option>
+                  <option value="revoked">已撤销</option>
+                </select>
+              </label>
+            </div>
+          </header>
+          <div id="device-empty" class="empty">等待设备数据</div>
+          <table id="device-table" hidden>
+            <thead>
+              <tr>
+                <th scope="col">设备</th>
+                <th scope="col">状态</th>
+                <th scope="col">累计下载</th>
+                <th scope="col">累计上传</th>
+                <th scope="col">最近握手</th>
+                <th scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody id="device-rows"></tbody>
+          </table>
+        </section>
+        <p id="global-status" class="toast" role="status" hidden></p>
+      </main>
+    </div>
+
+    <dialog id="create-dialog" aria-labelledby="create-title">
+      <form id="create-form">
+        <div class="dialog-head">
+          <h2 id="create-title">新增链接</h2>
+          <button class="quiet" type="button" data-close="create-dialog">
+            关闭
+          </button>
+        </div>
+        <label for="device-name">设备名称</label
+        ><input
+          id="device-name"
+          placeholder="例如 我的 iPhone"
+          required
+          maxlength="96"
+          autofocus
+        />
+        <p id="create-error" class="error" role="alert" hidden></p>
+        <div class="actions">
+          <button class="primary" type="submit">创建并显示链接</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="export-dialog" aria-labelledby="export-title">
+      <div class="dialog-head">
+        <h2 id="export-title">导出链接</h2>
+        <button class="quiet" type="button" data-close="export-dialog">
+          关闭
+        </button>
+      </div>
+      <p>链接和配置都含设备私钥。请仅分享给这台设备的使用者。</p>
+      <label for="export-link">Shadowrocket 链接</label
+      ><textarea
+        id="export-link"
+        readonly
+        rows="3"
+        spellcheck="false"
+        autocapitalize="off"
+      ></textarea>
+      <p id="export-status" role="status" class="detail"></p>
+      <div class="actions">
+        <button id="save-link" class="quiet">下载链接</button
+        ><button id="save-conf" class="quiet">下载配置</button
+        ><button id="copy-conf" class="quiet">复制配置</button
+        ><button id="copy-link" class="primary">复制链接</button>
+      </div>
+    </dialog>
+    <dialog id="revoke-dialog" aria-labelledby="revoke-title">
+      <form id="revoke-form">
+        <div class="dialog-head">
+          <h2 id="revoke-title">撤销链接</h2>
+          <button class="quiet" type="button" data-close="revoke-dialog">
+            关闭
+          </button>
+        </div>
+        <p id="revoke-detail"></p>
+        <p id="revoke-error" class="error" role="alert" hidden></p>
+        <div class="actions">
+          <button class="danger" type="submit">确认撤销</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

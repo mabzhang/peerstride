@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+marker=/run/zxvpn-firewall/forward-before
+case "${1:-}" in
+    start)
+        before=$(cat /proc/sys/net/ipv4/ip_forward)
+        printf '%s\n' "$before" > "$marker"
+        if [ "$before" = 0 ]; then
+            cat /etc/zxvpn/firewall.nft /etc/zxvpn/forward-guard.nft | /usr/sbin/nft -f -
+            if ! /usr/sbin/sysctl -q -w net.ipv4.ip_forward=1; then
+                /usr/sbin/nft delete table inet zxvpn
+                exit 1
+            fi
+        else
+            /usr/sbin/nft -f /etc/zxvpn/firewall.nft
+        fi
+        ;;
+    stop)
+        if [ "$(cat "$marker")" = 0 ]; then
+            /usr/sbin/sysctl -q -w net.ipv4.ip_forward=0
+        fi
+        /usr/sbin/nft delete table inet zxvpn
+        ;;
+    *) exit 2 ;;
+esac

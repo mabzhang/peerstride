@@ -1,0 +1,21 @@
+[Unit]
+Description=VPN forwarding and filtered egress
+Wants=network-online.target
+After=network-online.target
+Before=wg-quick@zxwg0.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+RuntimeDirectory=zxvpn-firewall
+RuntimeDirectoryMode=0700
+ExecStart=/usr/local/lib/zxvpn/firewall start
+ExecStop=/usr/local/lib/zxvpn/firewall stop
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_NET_ADMIN
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

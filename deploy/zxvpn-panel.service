@@ -1,0 +1,36 @@
+[Unit]
+Description=VPN loopback management panel
+Wants=zxvpn-device.service
+After=zxvpn-device.service
+
+[Service]
+User=zxvpn-panel
+Group=zxvpn
+UMask=0077
+LoadCredential=admin:/etc/zxvpn/admin.sha256
+ExecStart=/usr/local/lib/zxvpn/zxvpn panel /run/zxvpn/worker.sock 18888
+Restart=on-failure
+RestartSec=2s
+TimeoutStopSec=20s
+Environment=GOMAXPROCS=2 GOMEMLIMIT=32MiB
+MemoryMax=64M
+TasksMax=32
+Nice=5
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

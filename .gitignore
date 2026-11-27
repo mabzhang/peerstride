@@ -1,0 +1,12 @@
+/bin/
+/dist/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.conf.local
+*.pem
+*.key
+*.token
+devices.json
+settings.json
